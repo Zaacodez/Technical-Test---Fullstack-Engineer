@@ -1,0 +1,21 @@
+# Binaries
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+order-service
+
+# Test & coverage
+*.test
+*.out
+coverage.html
+
+# Environment
+.env
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
