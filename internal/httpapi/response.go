@@ -38,7 +38,9 @@ func WriteDomainError(w http.ResponseWriter, err error) {
 		WriteError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, domain.ErrNotFound):
 		WriteError(w, http.StatusNotFound, err.Error())
-	case errors.Is(err, domain.ErrConflict):
+	case errors.Is(err, domain.ErrConflict),
+		errors.Is(err, domain.ErrInsufficientStock),
+		errors.Is(err, domain.ErrOrderAlreadyCancelled):
 		WriteError(w, http.StatusConflict, err.Error())
 	default:
 		slog.Error("unhandled request error", "error", err)

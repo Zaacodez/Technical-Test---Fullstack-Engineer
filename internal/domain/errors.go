@@ -3,9 +3,11 @@ package domain
 import "errors"
 
 var (
-	ErrNotFound     = errors.New("resource not found")
-	ErrConflict     = errors.New("resource conflict")
-	ErrInvalidInput = errors.New("invalid input")
+	ErrNotFound              = errors.New("resource not found")
+	ErrConflict              = errors.New("resource conflict")
+	ErrInvalidInput          = errors.New("invalid input")
+	ErrInsufficientStock     = errors.New("insufficient stock")
+	ErrOrderAlreadyCancelled = errors.New("order already cancelled")
 )
 
 // ValidationError carries a client-safe validation reason while matching ErrInvalidInput.
