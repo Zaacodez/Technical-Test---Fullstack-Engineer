@@ -13,6 +13,7 @@ import (
 	"github.com/Zaacodez/order-service/internal/config"
 	"github.com/Zaacodez/order-service/internal/db"
 	"github.com/Zaacodez/order-service/internal/httpapi"
+	"github.com/Zaacodez/order-service/internal/product"
 	"github.com/Zaacodez/order-service/internal/user"
 )
 
@@ -41,11 +42,16 @@ func main() {
 	userSvc := user.NewService(userRepo)
 	userHandler := user.NewHandler(userSvc)
 
+	productRepo := product.NewPostgresRepository(pool)
+	productSvc := product.NewService(productRepo)
+	productHandler := product.NewHandler(productSvc)
+
 	srv := &http.Server{
 		Addr: ":" + cfg.Port,
 		Handler: httpapi.NewRouter(httpapi.Dependencies{
-			Pinger: pool,
-			Users:  userHandler,
+			Pinger:   pool,
+			Users:    userHandler,
+			Products: productHandler,
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       60 * time.Second,

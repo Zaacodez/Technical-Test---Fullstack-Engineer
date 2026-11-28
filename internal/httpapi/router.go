@@ -18,8 +18,9 @@ type RouteRegistrar interface {
 }
 
 type Dependencies struct {
-	Pinger Pinger
-	Users  RouteRegistrar
+	Pinger   Pinger
+	Users    RouteRegistrar
+	Products RouteRegistrar
 }
 
 func NewRouter(deps Dependencies) http.Handler {
@@ -44,6 +45,9 @@ func NewRouter(deps Dependencies) http.Handler {
 	r.Route("/api/v1", func(r chi.Router) {
 		if deps.Users != nil {
 			r.Route("/users", deps.Users.RegisterRoutes)
+		}
+		if deps.Products != nil {
+			r.Route("/products", deps.Products.RegisterRoutes)
 		}
 	})
 
