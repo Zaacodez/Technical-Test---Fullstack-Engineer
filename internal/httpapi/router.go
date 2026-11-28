@@ -13,7 +13,16 @@ type Pinger interface {
 	Ping(ctx context.Context) error
 }
 
-func NewRouter(pinger Pinger) http.Handler {
+type RouteRegistrar interface {
+	RegisterRoutes(r chi.Router)
+}
+
+type Dependencies struct {
+	Pinger Pinger
+	Users  RouteRegistrar
+}
+
+func NewRouter(deps Dependencies) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(middleware.RequestID)
@@ -23,13 +32,19 @@ func NewRouter(pinger Pinger) http.Handler {
 	r.Use(middleware.Timeout(15 * time.Second))
 
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
-		if pinger != nil {
-			if err := pinger.Ping(r.Context()); err != nil {
+		if deps.Pinger != nil {
+			if err := deps.Pinger.Ping(r.Context()); err != nil {
 				WriteError(w, http.StatusServiceUnavailable, "database unavailable")
 				return
 			}
 		}
 		WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	})
+
+	r.Route("/api/v1", func(r chi.Router) {
+		if deps.Users != nil {
+			r.Route("/users", deps.Users.RegisterRoutes)
+		}
 	})
 
 	return r

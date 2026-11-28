@@ -3,8 +3,14 @@ package httpapi
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
+	"strconv"
+
+	"github.com/Zaacodez/order-service/internal/domain"
+	"github.com/go-chi/chi/v5"
 )
 
 const maxRequestBodyBytes = 1 << 20 // 1 MiB
@@ -24,6 +30,29 @@ func WriteJSON(w http.ResponseWriter, status int, data any) {
 
 func WriteError(w http.ResponseWriter, status int, message string) {
 	WriteJSON(w, status, errorEnvelope{Error: message})
+}
+
+func WriteDomainError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, domain.ErrInvalidInput):
+		WriteError(w, http.StatusBadRequest, err.Error())
+	case errors.Is(err, domain.ErrNotFound):
+		WriteError(w, http.StatusNotFound, err.Error())
+	case errors.Is(err, domain.ErrConflict):
+		WriteError(w, http.StatusConflict, err.Error())
+	default:
+		slog.Error("unhandled request error", "error", err)
+		WriteError(w, http.StatusInternalServerError, "internal server error")
+	}
+}
+
+func ParseIDParam(r *http.Request, name string) (int64, error) {
+	raw := chi.URLParam(r, name)
+	id, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil || id <= 0 {
+		return 0, fmt.Errorf("invalid %s: must be a positive integer", name)
+	}
+	return id, nil
 }
 
 func DecodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
